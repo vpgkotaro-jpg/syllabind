@@ -1,0 +1,12 @@
+{
+  "name": "syllabind",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Syllabus parser and deadline planner. Static, no build step, no dependencies.",
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/",
+    "serve": "npx serve ."
+  },
+  "license": "UNLICENSED"
+}

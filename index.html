@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Syllabind turns messy syllabus text into a deadline timeline, weight warnings, a what-if grade calculator and calendar export. Runs entirely in your browser.">
+  <meta name="color-scheme" content="light">
+  <title>Syllabind: syllabus deadlines and grade math</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32" width="32" height="32" focusable="false">
+          <rect x="3" y="4" width="26" height="24" rx="6" fill="#1d4ed8"/>
+          <path d="M9 11h14M9 16h10M9 21h6" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round"/>
+        </svg>
+      </span>
+      <div>
+        <p class="brand-name">Syllabind</p>
+        <p class="tagline">Turn syllabus text into a deadline timeline and grade math.</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button type="button" class="btn primary" id="try-sample-cta" aria-controls="samples">Try a sample</button>
+      <p class="privacy-chip" role="note"><strong>Privacy:</strong> nothing leaves your browser.</p>
+    </div>
+  </header>
+
+  <div id="file-notice" class="file-notice" role="alert" hidden>
+    <p><strong>Open this app from a local server.</strong> Chrome and Edge block ES modules on <code>file://</code> addresses, so the samples and buttons below will not load. In a terminal, go to this folder and run <code>python3 -m http.server 8000</code> (or <code>npx serve</code>), then open <code>http://localhost:8000</code>.</p>
+  </div>
+
+  <main id="main" tabindex="-1">
+    <section class="intro" aria-labelledby="import-heading">
+      <div class="import-card">
+        <h2 id="import-heading">Add a syllabus</h2>
+        <p class="lead">Paste the text of a syllabus in English or Japanese. Syllabind finds the assessments, weights, due dates and attendance or late rules. You check the result before you rely on it.</p>
+        <form id="import-form" class="import-form" novalidate>
+          <div class="field">
+            <label for="syllabus-text">Syllabus text</label>
+            <textarea id="syllabus-text" rows="9" spellcheck="false" placeholder="Paste the grading table, schedule and policies here. Japanese and English both work."></textarea>
+          </div>
+          <div class="form-row">
+            <div class="field field-narrow">
+              <label for="term-start">Term start date <span class="optional">(needed for “Week 5” style dates)</span></label>
+              <input type="date" id="term-start">
+            </div>
+            <button type="submit" class="btn primary">Parse and add course</button>
+          </div>
+          <p id="import-status" class="status" role="alert" hidden></p>
+        </form>
+      </div>
+
+      <aside class="samples-card" id="samples" aria-labelledby="samples-heading">
+        <h2 id="samples-heading">Try a sample</h2>
+        <p>Four realistic syllabi, two in English and two in Japanese. Each one adds a course in a second, so you can see the timeline and calculator straight away.</p>
+        <div id="sample-list" class="sample-list"></div>
+      </aside>
+    </section>
+
+    <div id="global-warnings" class="global-warnings" role="region" aria-label="Warnings across all courses" hidden></div>
+
+    <section class="section" aria-labelledby="courses-heading">
+      <div class="section-head">
+        <h2 id="courses-heading">Your courses</h2>
+        <p class="muted">Edit any row. Low-confidence rows are marked “Check”: open the source line to see where it came from.</p>
+      </div>
+      <div id="courses" class="courses"></div>
+      <div id="courses-empty" class="empty" hidden>
+        <p><strong>No courses yet.</strong> Paste a syllabus above, or start with a sample to see how the timeline and grade calculator work.</p>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="timeline-heading">
+      <div class="section-head">
+        <h2 id="timeline-heading">Deadline timeline</h2>
+        <p class="muted">Every dated item from every course, in date order. Colours match each course.</p>
+      </div>
+      <div id="timeline"></div>
+    </section>
+
+    <section class="section" aria-labelledby="calc-heading">
+      <div class="section-head">
+        <h2 id="calc-heading">What-if grade calculator</h2>
+        <p class="muted">Enter scores for the items you have finished. Syllabind shows where you stand and what you need on the rest.</p>
+      </div>
+      <div id="calc" class="calc"></div>
+    </section>
+
+    <section class="section" aria-labelledby="export-heading">
+      <div class="section-head">
+        <h2 id="export-heading">Export</h2>
+        <p class="muted">Files are created in your browser and downloaded directly. Nothing is uploaded.</p>
+      </div>
+      <div class="export-row">
+        <button type="button" class="btn" id="export-ics">Download calendar (.ics)</button>
+        <button type="button" class="btn" id="export-csv">Download spreadsheet (.csv)</button>
+      </div>
+      <p class="muted small">The .ics file has one all-day event per dated item, with the weight in the description. Items without a date are left out. The CSV includes every item and uses UTF-8 with a byte-order mark so Japanese text opens correctly in Excel.</p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p><strong>Privacy:</strong> nothing leaves your browser. Courses are saved only in this browser’s localStorage and nothing is sent to a server.</p>
+    <p class="footer-row">
+      <button type="button" class="btn ghost danger" id="clear-all">Delete all saved data</button>
+      <span class="muted small">Built with AI coding assistance (Claude). No third-party code or services.</span>
+    </p>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script>
+    // Classic inline script: runs even when the modules cannot load from file://.
+    if (location.protocol === 'file:') document.getElementById('file-notice').hidden = false;
+  </script>
+  <script type="module" src="src/app.js"></script>
+</body>
+</html>
