@@ -30,7 +30,10 @@ function h(tag, props = {}, ...children) {
     else if (k === 'text') el.textContent = v;
     else if (k === 'value' || k === 'checked') el[k] = v;
     else if (k.startsWith('on')) el.addEventListener(k.slice(2).toLowerCase(), v);
-    else if (k === 'style' && typeof v === 'object') Object.assign(el.style, v);
+    else if (k === 'style' && typeof v === 'object') {
+      // Custom properties (--accent) are ignored by plain assignment, so set them explicitly.
+      for (const [p, val] of Object.entries(v)) p.startsWith('--') ? el.style.setProperty(p, val) : (el.style[p] = val);
+    }
     else if (v === true) el.setAttribute(k, '');
     else el.setAttribute(k, String(v));
   }
